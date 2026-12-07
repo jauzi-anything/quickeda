@@ -21,6 +21,29 @@ Terakhir diperbarui: 7 Desember 2026 (sesi dihentikan atas permintaan pemilik).
   - TC-PRF-01, CSV ±12 MB / 154 ribu baris: 4,1 detik (target < 5 detik) — lulus.
   - TC-PRF-02, CSV 100 MB / 2,6 juta baris: 17,8 detik (target < 30 detik) — lulus.
 
+## Perbaikan setelah critique dan audit desain (7 Desember 2026)
+
+- Hasil awal critique dan audit: heuristik 25/40, audit teknis 12/20. Laporannya tersimpan di `.impeccable/critique/`.
+- Ke-16 temuan sudah diperbaiki:
+  - **P0, kebenaran data:** ringkasan saat filter kini menyebut jumlah kolom penuh. Ada tes regresinya.
+  - **Insight:** kolom yang nilainya hampir semua unik (email, nomor HP, NIK) tidak lagi masuk Key findings.
+  - **Pesan error:** CSV rusak menampilkan pesan yang bisa ditindaklanjuti. Pesan mentah dari engine dipindah ke "Technical detail".
+  - **Aksesibilitas:**
+    - focus trap di drawer dan menu;
+    - skip link dan h1;
+    - nama tombol dan link memuat nama kolom;
+    - tabel preview diberi `caption` dan `scope`;
+    - segmented control bisa digeser dengan tombol panah;
+    - chart punya teks alternatif yang memuat data;
+    - status filter diumumkan lewat live region yang selalu terpasang;
+    - kontras teks detail checklist diperbaiki.
+  - **Mobile:** header selalu satu baris. Di bawah breakpoint `xl`, kontrol pindah ke menu sheet yang juga memuat navigasi kolom. Filter bar tetap terlihat. Target sentuh minimal 44 px pada pointer kasar.
+  - **Layout:** overview berbentuk antrean triase (headline vonis, lalu item yang perlu perhatian). Kartu kolom diurutkan menurut skor insight. Kolom identifier diringkas jadi satu baris.
+  - **Konfirmasi:** "New file" meminta konfirmasi lalu menampilkan notice "data wiped".
+  - **Performa:** `Dashboard` dimuat lazy, jadi ECharts tidak lagi termuat di landing. JS landing turun ke sekitar 127 KB br.
+  - **Token:** palet chart dan border membaca token; warna chart mengikuti tipe kolom.
+- Diverifikasi ulang: typecheck bersih, core 125 tes lulus, E2E 25/25, detektor Impeccable 0 temuan.
+
 ## Langkah berikutnya
 
 1. Oracle Maven: buat `maven_raw.csv` dan `maven_full.csv` (TEST-PLAN lampiran A), jalankan

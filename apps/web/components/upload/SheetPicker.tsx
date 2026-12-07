@@ -7,6 +7,7 @@ import { useState } from "react";
 import { fmtBytes } from "../../lib/format";
 import { useApp } from "../../stores/app";
 import { Button, Card, cx } from "../ui";
+import { BrandHeader } from "./Landing";
 
 export function SheetPicker() {
   const sheets = useApp((s) => s.sheets);
@@ -17,7 +18,9 @@ export function SheetPicker() {
   const [selected, setSelected] = useState(sheets[0]?.name);
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-canvas px-4 pt-16">
+    <div className="min-h-screen bg-canvas">
+      <BrandHeader />
+      <div className="flex justify-center px-4 pt-12">
       <Card className="w-full max-w-[640px] p-6 shadow-[var(--shadow-overlay)]">
         <div className="flex items-center gap-2 text-ink-muted">
           <FileSpreadsheet size={18} aria-hidden />
@@ -44,7 +47,7 @@ export function SheetPicker() {
                 <input
                   type="radio"
                   name="sheet"
-                  className="mt-1 accent-[#3730A3]"
+                  className="mt-1 accent-primary"
                   checked={selected === s.name}
                   onChange={() => setSelected(s.name)}
                 />
@@ -65,7 +68,7 @@ export function SheetPicker() {
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-ink-subtle">
+                  <span className="mt-0.5 block text-[12px] text-ink-muted">
                     {fmtBytes(s.xmlBytes)} of sheet data{s.reason ? ` · ${s.reason}` : ""}
                   </span>
                 </span>
@@ -80,6 +83,7 @@ export function SheetPicker() {
           </Button>
         </div>
       </Card>
+      </div>
     </div>
   );
 }

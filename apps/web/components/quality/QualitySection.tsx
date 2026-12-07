@@ -40,6 +40,7 @@ export function QualitySection() {
   const level = LEVEL[missingLevel(ov.missingCells, ov.totalCells)];
   const pii = base.columns.filter((c) => c.isPII).length;
   const dt = base.columns.find((c) => c.datetime)?.datetime;
+  const nearDup = base.checks.find((c) => c.id === "duplicates_excl_id" && c.status !== "passed");
 
   const attention = base.checks.filter((c) => c.status === "attention");
   const info = base.checks.filter((c) => c.status === "info");
@@ -53,15 +54,16 @@ export function QualitySection() {
     <section aria-labelledby="sec-quality">
       <SectionTitle
         id="sec-quality"
-        index={2}
-        title="Data quality"
-        subtitle="Completeness, duplicates and checks to review before deeper analysis."
+        title="Quality details"
+        subtitle="Completeness, duplicates and the remaining checks. Issues that need attention are listed in the overview above."
       />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi
           label={filtered ? "Filtered rows" : "Rows"}
           value={fmtInt(ov.rowCount)}
-          hint={filtered ? `of ${fmtInt(base.rowCount)} (${fmtPct((ov.rowCount / base.rowCount) * 100)})` : dt ? `${dt.min.slice(0, 10)} – ${dt.max.slice(0, 10)}` : undefined}
+          hint={filtered ? `of ${fmtInt(base.rowCount)} (${fmtPct((ov.rowCount / base.rowCount) * 100)})` : dt
+                ? `${dt.min.slice(0, 10)} – ${dt.max.slice(0, 10)}`
+                : `${fmtBytes(base.source.fileSizeBytes)}, held in this tab only`}
           testId="kpi-rows"
         />
         <Kpi label="Columns" value={fmtInt(base.columnCount)} hint={pii ? `${pii} PII masked` : "No personal data detected"} />
@@ -78,15 +80,20 @@ export function QualitySection() {
           value={fmtInt(ov.exactDuplicates)}
           tag={ov.exactDuplicates > 0 ? "Check" : undefined}
           tagCls="bg-warning-container text-on-warning-container"
-          hint={ov.exactDuplicates > 0 ? "Possibly double-recorded rows" : "No identical rows"}
+          hint={
+            ov.exactDuplicates > 0
+              ? "Possibly double-recorded rows"
+              : nearDup?.value
+                ? `No identical rows, but ${fmtInt(nearDup.value)} repeat if IDs are ignored`
+                : "No identical rows"
+          }
           testId="kpi-duplicates"
         />
-        <Kpi label="File size" value={fmtBytes(base.source.fileSizeBytes)} hint="Held in browser memory only" />
       </div>
 
       <Card className="mt-4 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-[15px] font-semibold">Data quality checklist</h3>
+          <h3 className="text-[15px] font-semibold">Checklist</h3>
           <span className="text-[12px] text-ink-subtle" data-testid="check-counts">
             {attention.length} need attention · {info.length} good to know · {passed.length} passed
             {filtered && " · computed on the full dataset"}
@@ -94,16 +101,26 @@ export function QualitySection() {
         </div>
 
         {attention.length > 0 && (
-          <CheckGroup title={`Needs attention (${attention.length})`} checks={attention} tone="attention" analyst={mode === "analyst"} onColumn={openDrawer} />
+          <p className="mt-3 text-[13px] text-ink-muted">
+            <a href="#sec-summary" className="tap-inline font-medium text-primary hover:underline">
+              {attention.length} {attention.length === 1 ? "issue needs" : "issues need"} attention
+            </a>{" "}
+            · listed in the overview.
+          </p>
         )}
-        {info.length > 0 && <CheckGroup title={`Good to know (${info.length})`} checks={info} tone="info" analyst={mode === "analyst"} onColumn={openDrawer} />}
+        {info.length > 0 && (
+          <div className="mt-4">
+            <h4 className="text-[13px] font-semibold text-ink-muted">Good to know ({info.length})</h4>
+            <CheckList checks={info} tone="info" analyst={mode === "analyst"} onColumn={openDrawer} />
+          </div>
+        )}
 
         <div className="mt-4 border-t border-line pt-3">
           <button
             type="button"
             aria-expanded={showPassed}
             onClick={() => setShowPassed((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
+            className="tap-inline inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-muted hover:text-ink"
           >
             <CircleCheck size={15} className="text-success" aria-hidden /> {passed.length} passed checks
             <ChevronDown size={15} className={cx("transition-transform duration-100", showPassed && "rotate-180")} aria-hidden />
@@ -125,14 +142,13 @@ export function QualitySection() {
   );
 }
 
-function CheckGroup({
-  title,
+/** One check per row: title, why, suggested action, technical detail, link to the column. */
+export function CheckList({
   checks,
   tone,
   analyst,
   onColumn,
 }: {
-  title: string;
   checks: CheckResult[];
   tone: "attention" | "info";
   analyst: boolean;
@@ -140,48 +156,45 @@ function CheckGroup({
 }) {
   const Icon = tone === "attention" ? TriangleAlert : Info;
   return (
-    <div className="mt-4">
-      <h4 className="text-[12px] font-semibold uppercase tracking-[0.3px] text-ink-subtle">{title}</h4>
-      <ul className="mt-2 space-y-2">
-        {checks.map((c, i) => (
-          <li
-            key={`${c.id}-${i}`}
-            data-testid={`check-${c.id}`}
-            className={cx(
-              "flex gap-3 rounded-[8px] border p-3",
-              tone === "attention" ? "border-[#FDE68A] bg-warning-container/50" : "border-line bg-surface",
+    <ul className="mt-2 space-y-2">
+      {checks.map((c, i) => (
+        <li
+          key={`${c.id}-${i}`}
+          data-testid={`check-${c.id}`}
+          className={cx(
+            "flex flex-wrap gap-x-3 gap-y-1 rounded-[8px] border p-3 sm:flex-nowrap",
+            tone === "attention" ? "border-warning-line bg-warning-container/50" : "border-line bg-surface",
+          )}
+        >
+          <Icon size={17} className={cx("mt-0.5 shrink-0", tone === "attention" ? "text-warning" : "text-type-categorical")} aria-hidden />
+          <div className="min-w-0 flex-1 basis-[calc(100%-32px)] sm:basis-auto">
+            <div className="font-semibold">{c.title}</div>
+            {c.why && <div className="text-[13px] text-ink-muted">{c.why}</div>}
+            {c.action && (
+              <div className="mt-1 text-[13px]">
+                <span className="font-medium">Suggested: </span>
+                {c.action}
+              </div>
             )}
-          >
-            <Icon size={17} className={cx("mt-0.5 shrink-0", tone === "attention" ? "text-warning" : "text-type-categorical")} aria-hidden />
-            <div className="min-w-0 flex-1">
-              <div className="font-semibold">{c.title}</div>
-              {c.why && <div className="text-[13px] text-ink-muted">{c.why}</div>}
-              {c.action && (
-                <div className="mt-1 text-[13px]">
-                  <span className="font-medium">Suggested: </span>
-                  {c.action}
-                </div>
-              )}
-              {c.technicalDetail && (
-                <div className={cx("mt-1 font-mono text-[12px] text-ink-subtle", !analyst && "opacity-80")}>{c.technicalDetail}</div>
-              )}
-            </div>
-            {c.columns[0] && (
-              <button
-                type="button"
-                onClick={() => onColumn(c.columns[0])}
-                className="h-fit shrink-0 whitespace-nowrap text-[12px] font-medium text-primary hover:underline"
-              >
-                Go to column →
-              </button>
+            {c.technicalDetail && (analyst || tone === "attention") && (
+              <div className="mt-1 break-words font-mono text-[12px] text-ink-muted">{c.technicalDetail}</div>
             )}
-          </li>
-        ))}
-      </ul>
-    </div>
+          </div>
+          {c.columns[0] && (
+            <button
+              type="button"
+              onClick={() => onColumn(c.columns[0])}
+              aria-label={`Go to column ${c.columns[0]}`}
+              className="tap-inline ml-7 h-fit shrink-0 whitespace-nowrap text-[12px] font-medium text-primary hover:underline sm:ml-0"
+            >
+              Go to column →
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
-
 
 function MissingChart({ items }: { items: { name: string; pct: number }[] }) {
   const sorted = [...items].sort((a, b) => b.pct - a.pct).slice(0, 20);

@@ -35,14 +35,14 @@ test("TC-PRV-02 PII is detected and masked; reveal toggle shows it", async ({ pa
   await page.locator("#sec-preview").scrollIntoViewIfNeeded();
   const table = page.getByTestId("preview-table");
   await expect(table).toBeVisible();
-  const firstRow = await table.locator("tbody tr").first().locator("td").allTextContents();
+  const firstRow = await table.locator("tbody tr").first().locator("th, td").allTextContents();
   expect(firstRow[2]).toMatch(/^[a-z]{2}\*\*\*@example\.com$/); // email
   expect(firstRow[3]).toMatch(/^08\d{2}\*+\d{4}$/); // phone
   expect(firstRow[4]).toMatch(/^\d{4}\*{12}$/); // NIK
   expect(firstRow[1]).toMatch(/^[A-Z]\*+$/); // name
 
   // Top-N in the drawer is masked too
-  await page.getByTestId("card-email").getByRole("button", { name: "All stats →" }).click();
+  await page.getByTestId("card-email").getByRole("button", { name: /All stats/ }).click();
   await expect(page.getByRole("dialog").locator("tbody")).not.toContainText(/[a-z]{3,}\.[a-z]+\d*@/);
   await page.keyboard.press("Escape");
 
@@ -60,6 +60,7 @@ test("TC-PRV-04 clear session stops the worker and leaves no stored data", async
     idb: (await indexedDB.databases()).length,
   }));
   expect(before).toEqual({ local: 0, session: 0, idb: 0 });
+  await page.getByTestId("new-file").click();
   await page.getByTestId("clear-session").click();
   await expect(page.getByTestId("dropzone")).toBeVisible();
   const after = await page.evaluate(async () => ({

@@ -19,6 +19,8 @@ export class IngestError extends Error {
       | "no_columns"
       | "not_a_table",
     message: string,
+    /** Raw engine message, shown only under "Technical detail". */
+    public detail?: string,
   ) {
     super(message);
     this.name = "IngestError";
@@ -160,7 +162,11 @@ export function mapCsvError(e: unknown): IngestError {
   if (/empty|No data|no columns/i.test(msg)) {
     return new IngestError("empty_file", "The file is empty.");
   }
-  return new IngestError("unreadable", `The file could not be read as CSV: ${msg.split("\n")[0]}`);
+  return new IngestError(
+    "unreadable",
+    "This file could not be read as CSV. Check that it is saved as CSV (UTF-8), uses one delimiter throughout, and has no unclosed quotes.",
+    msg.split("\n")[0],
+  );
 }
 
 /** Load a CSV into the `raw` table. `path` must already be readable by DuckDB. */

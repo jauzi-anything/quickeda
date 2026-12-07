@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* Design tokens from docs/design (Stitch "Quick EDA" design system). */
-@theme {
+/* Design tokens from docs/design (Stitch "Quick EDA" design system).
+   `static` emits every token, so canvas charts can read them at runtime. */
+@theme static {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
@@ -44,6 +45,17 @@
   --color-type-id: #64748b;
   --color-type-id-bg: #f8fafc;
 
+  /* Borders for tinted callouts and chips. */
+  --color-warning-line: #fde68a;
+  --color-error-line: #fca5a5;
+  --color-primary-line: #c7d2fe;
+
+  /* Diverging correlation ramp (colour-blind safe amber ↔ indigo). */
+  --color-corr-neg: #b45309;
+  --color-corr-neg-soft: #fcd34d;
+  --color-corr-pos-soft: #a5b4fc;
+  --color-corr-pos: #3730a3;
+
   --radius-sm: 4px;
   --radius: 8px;
   --radius-md: 12px;
@@ -54,6 +66,7 @@
 
 html {
   color-scheme: light;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
 body {
@@ -63,6 +76,12 @@ body {
   font-size: 14px;
   line-height: 20px;
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-primary);
+}
+
+::selection {
+  background: var(--color-primary-line);
+  color: var(--color-on-primary-container);
 }
 
 .tnum {
@@ -72,6 +91,46 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-primary-strong);
   outline-offset: 2px;
+}
+
+/* Tailwind's transition-colors also animates outline-color, so a focus ring
+   would fade in from currentColor (white on primary buttons). Exclude it. */
+.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+}
+
+/* Touch targets: at least 24 px everywhere (WCAG 2.5.8) and 44×44 px on coarse
+   pointers (WCAG 2.5.5), without changing the dense desktop layout. */
+.tap-inline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+@media (pointer: coarse) {
+  .tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .tap-inline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 60;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 8px 12px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 8px;
 }
 
 @keyframes drawer-in {
@@ -86,6 +145,19 @@ body {
 }
 .animate-drawer {
   animation: drawer-in 200ms var(--ease-enter);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.animate-sheet {
+  animation: sheet-in 200ms var(--ease-enter);
 }
 
 @media (prefers-reduced-motion: reduce) {

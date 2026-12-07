@@ -18,7 +18,7 @@ test("TC-DQ-09 / TC-INS-09 checklist and KPI labels", async ({ page }) => {
   const dup = page.getByTestId("check-duplicates_excl_id");
   await expect(dup).toContainText(`${truth.duplicatesExclId} rows repeat another row except for transaction_id`);
   await expect(dup).toContainText("Suggested:");
-  await expect(dup.getByRole("button", { name: "Go to column →" })).toBeVisible();
+  await expect(dup.getByRole("button", { name: /Go to column/ })).toBeVisible();
   await expect(page.getByTestId("check-whitespace")).toContainText("product_detail");
   await expect(page.getByTestId("passed-checks")).toHaveCount(0);
   await page.getByRole("button", { name: /passed checks/ }).click();
@@ -59,7 +59,7 @@ test("FR-19 clicking the same bar twice removes the filter", async ({ page }) =>
 
 test("TC-FIL-03 numeric range filter (keyboard path in the drawer)", async ({ page }) => {
   await openCoffee(page);
-  await page.getByTestId("card-unit_price").getByRole("button", { name: "All stats →" }).click();
+  await page.getByTestId("card-unit_price").getByRole("button", { name: /All stats/ }).click();
   await page.getByLabel("Min").fill("3");
   await page.getByLabel("Max").fill("4");
   await page.getByRole("button", { name: "Filter range" }).click();
@@ -108,7 +108,7 @@ test("TC-RES-05 only visible cards are recomputed; others stay stale", async ({ 
 test("TC-TYP-04 type override recomputes one column", async ({ page }) => {
   await openCoffee(page);
   const before = await engineCalls(page);
-  await page.getByTestId("card-store_id").getByRole("button", { name: "All stats →" }).click();
+  await page.getByTestId("card-store_id").getByRole("button", { name: /All stats/ }).click();
   await page.getByTestId("type-select").selectOption("numeric");
   await expect(page.getByRole("dialog")).toContainText("Mean");
   await expect(page.getByRole("dialog")).toContainText("detected as Categorical");
@@ -117,7 +117,7 @@ test("TC-TYP-04 type override recomputes one column", async ({ page }) => {
 
 test("Insight language switch renders the Indonesian templates", async ({ page }) => {
   await openCoffee(page);
-  await page.getByRole("radio", { name: "ID" }).click();
+  await page.getByRole("radio", { name: "Indonesia" }).click();
   await expect(page.getByTestId("summary-text")).toContainText("Dataset berisi 17.162 baris dan 11 kolom");
   await expect(page.getByTestId("insight-store_location")).toContainText("nilai teratas hampir setara");
 });

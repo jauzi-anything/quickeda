@@ -61,7 +61,14 @@ export function columnInsights(col: ColumnProfile, rows: number, locale: Locale 
       const shares = sorted.slice(0, k).map((x) => share(x.count));
       const spread = Math.max(...shares) - Math.min(...shares);
       const gap = shares[0] - shares[1];
-      if (spread < 3) {
+      // Near-unique columns (e-mails, phone numbers, free codes) have tiny, even
+      // top shares. "Nearly even" is true but says nothing, so report them as
+      // many distinct values with a low score instead.
+      const nonNull = Math.max(rows - col.missingCount, 1);
+      const nearUnique = c.uniqueCount / nonNull > 0.9 || shares[0] < 2;
+      if (nearUnique) {
+        out.push(make("cat.many", 0.15, { unique: c.uniqueCount, top: sorted[0].value, pct: shares[0] }, locale, name));
+      } else if (spread < 3) {
         out.push(
           make("cat.balanced", 0.55, { k, min: Math.min(...shares), max: Math.max(...shares) }, locale, name),
         );
@@ -129,6 +136,9 @@ export function columnInsights(col: ColumnProfile, rows: number, locale: Locale 
 export interface SummaryInput {
   rowCount: number;
   filteredRowCount: number;
+  /** Total column count of the dataset. Defaults to `columns.length`; pass it when
+   * `columns` is only the subset that was recomputed for a filtered view. */
+  columnCount?: number;
   columns: ColumnProfile[];
   checks: CheckResult[];
   health: HealthStatus;
@@ -149,7 +159,7 @@ export function buildSummary(input: SummaryInput, locale: Locale = "en"): Insigh
   const findings = top.map((i) => `${i.targetColumn}: ${i.text}`);
   const params: Params = {
     rows: input.rowCount,
-    cols: input.columns.length,
+    cols: input.columnCount ?? input.columns.length,
     status: input.health,
     attention,
     info,

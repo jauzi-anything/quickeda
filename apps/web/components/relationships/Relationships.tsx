@@ -16,7 +16,9 @@ export function Relationships() {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [points, setPoints] = useState<Record<string, [number, number][]>>({});
-  const pairs = topCorrelatedPairs(corr).filter((p) => Math.abs(p.r) >= 0.1);
+  const all = topCorrelatedPairs(corr);
+  const strongest = all[0];
+  const pairs = all.filter((p) => Math.abs(p.r) >= 0.1);
 
   useEffect(() => {
     const el = ref.current;
@@ -45,7 +47,6 @@ export function Relationships() {
     <section aria-labelledby="sec-relationships" ref={ref}>
       <SectionTitle
         id="sec-relationships"
-        index={4}
         title="Relationships"
         subtitle="Correlation between numeric measures. ID and code columns are left out."
       />
@@ -60,12 +61,24 @@ export function Relationships() {
             {visible && (
               <EChart
                 option={heatmapOption(corr.columns, corr.matrix)}
-                height={Math.max(260, corr.columns.length * 30 + 120)}
-                ariaLabel="Correlation heatmap"
+                height={Math.max(corr.columns.length <= 3 ? 220 : 260, corr.columns.length * 30 + 120)}
+                ariaLabel={`Correlation heatmap of ${corr.columns.length} numeric columns. ${
+                  strongest ? `Strongest pair: ${strongest.x} and ${strongest.y}, r = ${strongest.r.toFixed(2)}.` : ""
+                }`}
               />
             )}
           </Card>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+          <div className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+            {pairs.length === 0 && (
+              <Card className="p-5 text-[13px] sm:col-span-2 xl:col-span-1 2xl:col-span-2">
+                <p className="font-semibold">No meaningful relationships</p>
+                <p className="mt-1 text-ink-muted">
+                  {strongest
+                    ? `The strongest pair, ${strongest.x} and ${strongest.y}, has r = ${strongest.r.toFixed(2)}. Values between −0.1 and 0.1 mean the columns move independently, so no scatter plots are drawn.`
+                    : "The numeric columns move independently, so no scatter plots are drawn."}
+                </p>
+              </Card>
+            )}
             {pairs.map((p) => (
               <Card key={`${p.x}|${p.y}`} className="p-4">
                 <div className="flex items-baseline justify-between gap-2 text-[13px]">

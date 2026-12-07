@@ -53,6 +53,8 @@ interface AppState {
   locale: Locale;
   reveal: boolean;
   drawer?: string;
+  /** One-line confirmation shown on the landing page after a session is wiped. */
+  notice?: string;
 
   loadFile(file: File): Promise<void>;
   loadSample(url: string, name: string): Promise<void>;
@@ -68,7 +70,7 @@ interface AppState {
   setReveal(reveal: boolean): Promise<void>;
   overrideType(column: string, type: ColumnType): Promise<void>;
   openDrawer(column?: string): void;
-  clearSession(): void;
+  clearSession(notice?: string): void;
 }
 
 const EMPTY_FILTER: FilterState = { clauses: [] };
@@ -159,6 +161,7 @@ export const useApp = create<AppState>((set, get) => {
   async function startLoad(file: File) {
     const isExcel = /\.xlsx?$/i.test(file.name);
     const limit = isExcel ? LIMITS.xlsxBytes : LIMITS.csvBytes;
+    set({ notice: undefined });
     if (file.size === 0) {
       set({ status: "error", error: { code: "empty_file", message: "The file is empty." }, fileName: file.name });
       return;
@@ -295,7 +298,7 @@ export const useApp = create<AppState>((set, get) => {
       set({ drawer: column });
     },
 
-    clearSession() {
+    clearSession(notice) {
       if (debounce) clearTimeout(debounce);
       terminateEngine();
       set({
@@ -314,6 +317,7 @@ export const useApp = create<AppState>((set, get) => {
         drawer: undefined,
         reveal: false,
         visible: new Set(),
+        notice,
       });
     },
   };

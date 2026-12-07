@@ -385,11 +385,12 @@ export class Profiler {
     filteredRowCount: number,
     checks: CheckResult[],
     health: HealthStatus,
+    columnCount = columns.length,
   ) {
     const insights = columns
       .map((c) => c.insight)
       .filter((i): i is NonNullable<typeof i> => !!i);
-    return buildSummary({ rowCount, filteredRowCount, columns, checks, health, insights }, this.locale);
+    return buildSummary({ rowCount, filteredRowCount, columnCount, columns, checks, health, insights }, this.locale);
   }
 
   /** Crossfilter recompute for a set of (visible) columns. */

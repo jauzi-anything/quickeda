@@ -32,6 +32,8 @@ export type { SheetInfo } from "./excel";
 export interface EngineError {
   code: string;
   message: string;
+  /** Raw engine message for the collapsed "Technical detail". */
+  detail?: string;
 }
 
 export type LoadResult =
@@ -120,7 +122,8 @@ async function reset(): Promise<void> {
 }
 
 function toError(e: unknown): EngineError {
-  if (e instanceof IngestError || e instanceof ExcelError) return { code: e.code, message: e.message };
+  if (e instanceof IngestError) return { code: e.code, message: e.message, detail: e.detail };
+  if (e instanceof ExcelError) return { code: e.code, message: e.message };
   const msg = e instanceof Error ? e.message : String(e);
   if (/memory|Out of Memory|allocation|RangeError: Array buffer/i.test(msg)) {
     return {
@@ -128,7 +131,11 @@ function toError(e: unknown): EngineError {
       message: "The browser ran out of memory while reading this file. Try a smaller file or save it as CSV.",
     };
   }
-  return { code: "unknown", message: msg.split("\n")[0] };
+  return {
+    code: "unknown",
+    message: "Something went wrong while reading this file. Try saving it again as CSV (UTF-8), or try a sample dataset.",
+    detail: msg.split("\n")[0],
+  };
 }
 
 function present(profile: DatasetProfile): DatasetProfile {
@@ -248,6 +255,7 @@ const api = {
           overview.rowCount,
           maskChecks(base.checks, base.columns, revealed, locale),
           base.health,
+          base.columnCount,
         );
       return { queryId, stale: false, overview, columns: masked, summary };
     } catch (e) {

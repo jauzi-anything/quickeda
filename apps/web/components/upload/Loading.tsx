@@ -4,6 +4,7 @@
 import { Check, LoaderCircle, Lock } from "lucide-react";
 import { useApp } from "../../stores/app";
 import { Button, Card, cx } from "../ui";
+import { BrandHeader } from "./Landing";
 
 const STAGES = [
   { key: "reading", label: "Reading file" },
@@ -19,9 +20,11 @@ export function Loading() {
   const current = STAGES.findIndex((s) => s.key === stage);
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-canvas px-4 pt-24">
+    <div className="min-h-screen bg-canvas">
+      <BrandHeader />
+      <div className="flex justify-center px-4 pt-16">
       <Card className="w-full max-w-[440px] p-6" aria-live="polite" aria-busy="true">
-        <div className="font-mono text-[13px] text-ink-muted">{fileName}</div>
+        <div className="truncate font-mono text-[13px] text-ink-muted">{fileName}</div>
         <h1 className="mt-1 text-[18px] font-semibold">Analyzing in your browser…</h1>
         <ol className="mt-4 space-y-2.5">
           {STAGES.map((s, i) => {
@@ -44,10 +47,11 @@ export function Loading() {
         <p className="mt-5 flex items-center gap-1.5 text-[12px] text-success">
           <Lock size={13} aria-hidden /> 0 bytes uploaded · processed locally
         </p>
-        <Button className="mt-4" size="sm" onClick={clear}>
+        <Button className="mt-4" size="sm" onClick={() => clear()}>
           Cancel
         </Button>
       </Card>
+      </div>
     </div>
   );
 }

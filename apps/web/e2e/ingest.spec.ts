@@ -56,7 +56,7 @@ test("TC-TYP-03 natural order for Indonesian day names", async ({ page }) => {
   await upload(page, join(WEB_FIXTURES, "syn-workbook.xlsx"));
   await page.getByRole("button", { name: "Analyze sheet" }).click();
   await expect(page.getByTestId("dashboard")).toBeVisible({ timeout: 60_000 });
-  await page.getByTestId("card-Hari").getByRole("button", { name: "All stats →" }).click();
+  await page.getByTestId("card-Hari").getByRole("button", { name: /All stats/ }).click();
   const values = await page.getByRole("dialog").locator("tbody tr td:first-child").allTextContents();
   expect(values).toEqual(["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]);
 });

@@ -26,7 +26,7 @@ test("screenshots", async ({ page }) => {
   if (box) await page.mouse.click(box.x + 200, box.y + 30);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${dir}/filtered.png` });
-  await page.getByRole("button", { name: "All stats →" }).nth(7).click();
+  await page.getByRole("button", { name: /All stats/ }).nth(7).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${dir}/drawer.png` });
 });

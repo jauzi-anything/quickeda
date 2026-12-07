@@ -220,6 +220,36 @@ describe("summary (FR-25)", () => {
     expect(s.text).toContain("Temuan menonjol: transaction_date: Rata-rata baris per hari naik 2,11×");
   });
 
+  it("uses the dataset column count when only some columns were recomputed", () => {
+    // Regression: a filtered view recomputes visible columns only; the summary must
+    // still report the full column count shown in the KPIs.
+    const s = buildSummary(
+      { rowCount: ROWS, filteredRowCount: 50735, columnCount: 11, columns: cols.slice(0, 2), checks: [], health: "attention", insights: [] },
+      "en",
+    );
+    expect(s.text).toContain("149,116 rows and 11 columns");
+  });
+
+  it("does not call near-unique columns 'nearly even'", () => {
+    const email = {
+      ...storeLocation,
+      name: "email",
+      uniqueCount: 200,
+      categorical: {
+        ...storeLocation.categorical!,
+        uniqueCount: 200,
+        topN: [
+          { value: "a@x.com", count: 1 },
+          { value: "b@x.com", count: 1 },
+          { value: "c@x.com", count: 1 },
+        ],
+      },
+    };
+    const ins = columnInsights({ ...email, rowCount: 200, missingCount: 0 }, 200, "en")[0];
+    expect(ins.key).toBe("cat.many");
+    expect(ins.score).toBeLessThan(0.4);
+  });
+
   it("TC-FIL-05 mentions the subset when filtered", () => {
     const s = buildSummary(
       { rowCount: ROWS, filteredRowCount: 50735, columns: cols, checks: [], health: "attention", insights },

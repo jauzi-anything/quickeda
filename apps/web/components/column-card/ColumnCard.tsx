@@ -3,7 +3,7 @@
 // sentence. Charts render only while the card is on screen (TDD 6.2).
 
 import { effectiveType } from "@quick-eda/core";
-import { KeyRound, LoaderCircle, TriangleAlert } from "lucide-react";
+import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { fmtInt, fmtNum, fmtPct } from "../../lib/format";
 import { useApp, useColumn } from "../../stores/app";
@@ -58,7 +58,12 @@ export function ColumnCard({ name }: { name: string }) {
             {stale && <LoaderCircle size={13} className="animate-spin text-ink-subtle" aria-label="Updating" />}
           </div>
         </div>
-        <button type="button" onClick={() => openDrawer(name)} className="shrink-0 text-[12px] font-medium text-primary hover:underline">
+        <button
+          type="button"
+          onClick={() => openDrawer(name)}
+          aria-label={`All stats for ${name}`}
+          className="tap-inline shrink-0 text-[12px] font-medium text-primary hover:underline"
+        >
           All stats →
         </button>
       </div>
@@ -74,15 +79,10 @@ export function ColumnCard({ name }: { name: string }) {
       </p>
 
       <div className="mt-1 flex-1">
-        {t === "id" ? (
-          <div className="flex h-[140px] flex-col items-center justify-center gap-2 rounded-[8px] bg-surface-container text-[13px] text-ink-muted">
-            <KeyRound size={18} aria-hidden />
-            Looks like an ID · not charted
-          </div>
-        ) : onScreen ? (
+        {t === "id" ? null : onScreen ? (
           <ColumnChart col={col} />
         ) : (
-          <div className="h-[180px]" />
+          <div className="h-[180px] rounded-[8px] bg-surface-container/60" aria-hidden />
         )}
       </div>
 
@@ -117,5 +117,31 @@ export function ColumnCard({ name }: { name: string }) {
         </div>
       )}
     </Card>
+  );
+}
+
+/** Compact line for identifier columns: they are unique per row, so a chart says nothing. */
+export function IdentifierRow({ name }: { name: string }) {
+  const { col } = useColumn(name);
+  const openDrawer = useApp((s) => s.openDrawer);
+  if (!col) return null;
+  const nonNull = Math.max(col.rowCount - col.missingCount, 1);
+  return (
+    <div id={`col-${name}`} data-testid={`card-${name}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 scroll-mt-28">
+      <h4 className="min-w-0 truncate font-mono text-[13px] font-semibold">{col.name}</h4>
+      <TypeBadge col={col} />
+      {col.isPII && <PiiBadge />}
+      <span className="font-mono text-[12px] text-ink-muted tnum">
+        {fmtPct((col.uniqueCount / nonNull) * 100)} unique · {fmtPct((col.missingCount / Math.max(col.rowCount, 1)) * 100)} missing
+      </span>
+      <button
+        type="button"
+        onClick={() => openDrawer(name)}
+        aria-label={`All stats for ${name}`}
+        className="tap-inline ml-auto text-[12px] font-medium text-primary hover:underline"
+      >
+        All stats →
+      </button>
+    </div>
   );
 }
