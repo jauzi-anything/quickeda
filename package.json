@@ -1,0 +1,15 @@
+{
+  "name": "quick-eda",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@11.1.3",
+  "scripts": {
+    "dev": "pnpm --filter @quick-eda/web dev",
+    "build": "pnpm --filter @quick-eda/core build && pnpm --filter @quick-eda/web build",
+    "test": "pnpm --filter @quick-eda/core test",
+    "test:coverage": "pnpm --filter @quick-eda/core test:coverage",
+    "test:e2e": "pnpm --filter @quick-eda/web test:e2e",
+    "typecheck": "pnpm -r typecheck",
+    "fixtures": "node scripts/make-synthetic-fixtures.mjs"
+  }
+}

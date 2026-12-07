@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.env*
+# Maven fixtures are kept outside the public repo (PRD Q8)
+fixtures-private/
+packages/core/test/fixtures/maven_*.csv
+*.xlsx
+!apps/web/e2e/fixtures/syn-workbook.xlsx
+apps/web/public/duckdb/
+apps/web/next-env.d.ts

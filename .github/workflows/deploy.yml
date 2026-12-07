@@ -1,0 +1,39 @@
+name: Deploy
+
+# Build in CI, upload static files to the VPS (ADR-006). Required secrets:
+#   VPS_SSH_KEY   private key of the deploy user
+#   VPS_TARGET    e.g. deploy@203.0.113.10
+#   VPS_KNOWN_HOSTS  output of `ssh-keyscan <host>`
+#   SITE_DOMAIN   e.g. quickeda.example.com
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - name: SSH setup
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy
+        run: deploy/deploy.sh "${{ secrets.VPS_TARGET }}" "${{ secrets.SITE_DOMAIN }}"
+      - name: Smoke check headers (TC-PRV-05)
+        run: |
+          curl -sI "https://${{ secrets.SITE_DOMAIN }}/" | grep -i "content-security-policy: .*connect-src 'self'"

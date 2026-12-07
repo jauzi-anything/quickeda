@@ -1,0 +1,55 @@
+{
+  "rowCount": 17162,
+  "columnCount": 11,
+  "duplicatesExclId": 25,
+  "idGaps": 37,
+  "whitespaceRows": 363,
+  "whitespaceValues": 1,
+  "keyConflicts": 3,
+  "productDetailUnique": 21,
+  "distinctDates": 181,
+  "byStore": {
+    "Riverside": 5769,
+    "O'Connor Square": 5704,
+    "Hilltop": 5689
+  },
+  "byCategory": {
+    "Coffee": 8913,
+    "Bakery": 3180,
+    "Tea": 3488,
+    "Chocolate": 1176,
+    "Merchandise": 405
+  },
+  "byHour": {
+    "6": 671,
+    "7": 1717,
+    "8": 2100,
+    "9": 2046,
+    "10": 2219,
+    "11": 1241,
+    "12": 1011,
+    "13": 1057,
+    "14": 1080,
+    "15": 996,
+    "16": 884,
+    "17": 866,
+    "18": 741,
+    "19": 352,
+    "20": 181
+  },
+  "byQty": {
+    "1": 10314,
+    "2": 5162,
+    "3": 1686
+  },
+  "byMonth": {
+    "2023-01": 2041,
+    "2023-02": 2148,
+    "2023-03": 2754,
+    "2023-04": 3008,
+    "2023-05": 3498,
+    "2023-06": 3713
+  },
+  "filterStoreApostrophe": 5704,
+  "filterPrice3to4": 9561
+}

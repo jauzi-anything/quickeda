@@ -1,0 +1,51 @@
+# Quick EDA site block (TDD 11.2). Rendered by deploy/deploy.sh:
+#   __DOMAIN__  -> site domain
+#   __ROOT__    -> /srv/quick-eda/current (symlink to the active release)
+#   __CSP__     -> contents of out/_headers/csp.txt (hashes of inline scripts)
+# Import it from the main Caddyfile:  import /etc/caddy/sites/*.caddy
+
+__DOMAIN__ {
+	root * __ROOT__
+
+	# Build metadata is not public.
+	respond /_headers/* 404
+
+	file_server {
+		precompressed br gzip
+	}
+
+	header {
+		Content-Security-Policy "__CSP__"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# Hashed Next.js assets and versioned DuckDB-WASM files never change.
+	@immutable path /_next/static/* /duckdb/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	@html path *.html /
+	header @html Cache-Control "no-cache"
+
+	try_files {path} {path}.html {path}/index.html
+
+	# Static files only: keep access logs minimal (TDD 10.2).
+	log {
+		output file /var/log/caddy/quick-eda.log {
+			roll_size 10mb
+			roll_keep 3
+		}
+		format filter {
+			wrap console
+			fields {
+				request>headers delete
+				request>remote_ip ip_mask {
+					ipv4 16
+					ipv6 32
+				}
+			}
+		}
+	}
+}

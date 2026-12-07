@@ -1,0 +1,13 @@
+{
+  "rows": 2000,
+  "columns": 9,
+  "hari": {
+    "Minggu": 288,
+    "Senin": 287,
+    "Selasa": 287,
+    "Rabu": 287,
+    "Kamis": 287,
+    "Jumat": 287,
+    "Sabtu": 277
+  }
+}

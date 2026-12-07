@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Design tokens from docs/design (Stitch "Quick EDA" design system). */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --color-primary: #3730a3;
+  --color-primary-strong: #4338ca;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #eef2ff;
+  --color-on-primary-container: #312e81;
+
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-container: #f1f5f9;
+  --color-surface-high: #e2e8f0;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748b;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+
+  --color-error: #b91c1c;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #7f1d1d;
+  --color-warning: #b45309;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-success: #047857;
+  --color-success-container: #ecfdf5;
+  --color-on-success-container: #064e3b;
+
+  --color-type-numeric: #4338ca;
+  --color-type-numeric-bg: #eef2ff;
+  --color-type-categorical: #0369a1;
+  --color-type-categorical-bg: #e0f2fe;
+  --color-type-datetime: #0f766e;
+  --color-type-datetime-bg: #ccfbf1;
+  --color-type-boolean: #7c3aed;
+  --color-type-boolean-bg: #f3e8ff;
+  --color-type-text: #475569;
+  --color-type-text-bg: #f1f5f9;
+  --color-type-id: #64748b;
+  --color-type-id-bg: #f8fafc;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+
+  --shadow-overlay: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 2px;
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.animate-drawer {
+  animation: drawer-in 200ms var(--ease-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

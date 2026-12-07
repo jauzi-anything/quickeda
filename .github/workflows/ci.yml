@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Core unit + integration tests (coverage >= 80%)
+        run: pnpm test:coverage
+      - name: Build static export
+        run: pnpm build
+      - name: Typecheck (after build, which generates next-env.d.ts)
+        run: pnpm typecheck
+      - name: Install Playwright Chromium
+        run: pnpm --filter @quick-eda/web exec playwright install --with-deps chromium
+      - name: E2E (Chromium)
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/web/test-results
